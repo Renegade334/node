@@ -612,7 +612,7 @@ class MaybeStackBuffer<T, kStackStorageSize> {
 // Provides access to an ArrayBufferView's storage, either the original,
 // or for small data, a copy of it. This object's lifetime is bound to the
 // original ArrayBufferView's lifetime.
-template <typename T, size_t kStackStorageSize = 64>
+template <typename T, size_t kStackStorageSize = v8::TypedArray::kMaxSizeInHeap>
   requires(sizeof(T) == 1)
 class ArrayBufferViewContents {
  public:

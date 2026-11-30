@@ -1104,7 +1104,7 @@ void TestArrayBufferViewGetContent(const char* source, void* expected) {
   v8::HandleScope handle_scope(isolate);
 
   auto view = v8::Local<v8::ArrayBufferView>::Cast(CompileRun(source));
-  uint8_t buffer[i::JSTypedArray::kMaxSizeInHeap];
+  uint8_t buffer[v8::TypedArray::kMaxSizeInHeap];
   std::span<uint8_t> storage(buffer);
   storage = view->GetContents(storage);
   CHECK_EQ(view->ByteLength(), storage.size());

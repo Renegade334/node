@@ -504,9 +504,8 @@ class V8_EXPORT ArrayBufferView : public Object {
    * Returns the contents of the ArrayBufferView's buffer as a std::span. If
    * the contents are on the V8 heap, they get copied into `storage`. Otherwise
    * a view into the off-heap backing store is returned. The provided storage
-   * should be at least as large as the maximum on-heap size of a TypedArray,
-   * was defined in gn with `typed_array_max_size_in_heap`. The default value is
-   * 64 bytes.
+   * should be at least as large as `TypedArray::kMaxSizeInHeap`, corresponding
+   * to `typed_array_max_size_in_heap` in gn.
    */
   std::span<uint8_t> GetContents(std::span<uint8_t> storage);
 

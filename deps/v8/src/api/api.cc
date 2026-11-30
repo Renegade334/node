@@ -9623,6 +9623,10 @@ static_assert(v8::TypedArray::kMaxByteLength == i::JSTypedArray::kMaxByteLength,
               "v8::TypedArray::kMaxByteLength must match "
               "i::JSTypedArray::kMaxByteLength");
 
+static_assert(v8::TypedArray::kMaxSizeInHeap == i::JSTypedArray::kMaxSizeInHeap,
+              "v8::TypedArray::kMaxSizeInHeap must match "
+              "i::JSTypedArray::kMaxSizeInHeap");
+
 #define TYPED_ARRAY_NEW(Type, type, TYPE, ctype)                               \
   Local<Type##Array> Type##Array::New(Local<ArrayBufferBase> array_buffer,     \
                                       size_t byte_offset, size_t length) {     \

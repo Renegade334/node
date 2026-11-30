@@ -30,6 +30,12 @@ class V8_EXPORT TypedArray : public ArrayBufferView {
                 v8::internal::kMaxSafeBufferSizeForSandbox);
 #endif
 
+#ifdef V8_TYPED_ARRAY_MAX_SIZE_IN_HEAP
+  static constexpr size_t kMaxSizeInHeap = V8_TYPED_ARRAY_MAX_SIZE_IN_HEAP;
+#else
+  static constexpr size_t kMaxSizeInHeap = 64;
+#endif
+
   /**
    * Number of elements in this typed array
    * (e.g. for Int16Array, |ByteLength|/2).
