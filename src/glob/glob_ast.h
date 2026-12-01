@@ -60,6 +60,9 @@ inline constexpr int kMaxGlobstarRecursion = 200;
 inline constexpr size_t kBraceExpansionMax = 100'000;
 // How far, in length, braces may expand
 inline constexpr size_t kBraceExpansionMaxLength = 4'000'000;
+// Parts the `**/..` split pass may add in total. The row count alone does not
+// bound the work, since each row can be long and the pass copies whole rows.
+inline constexpr size_t kSplitCellsMax = 1'000'000;
 // Braces and extglobs are parsed by recursing once per level of nesting, so
 // nesting deep enough to exhaust the C stack has to be refused up front:
 // `@(` and `{,` cost two or three code units per level, which leaves room for
@@ -73,6 +76,7 @@ enum class CompileError {
   kNone,
   kPatternTooLong,
   kPatternTooDeep,
+  kPatternExpansionTooLarge,
   kInvalidRegExp,
 };
 

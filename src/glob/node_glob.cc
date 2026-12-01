@@ -88,11 +88,13 @@ void BuildCacheKey(PatternView pattern,
 
 // Patterns that do not compile throw, try a different pattern
 void ThrowCompileError(Isolate* isolate, CompileError error) {
-  const bool bad_regexp = error == CompileError::kInvalidRegExp;
   const char* message;
   switch (error) {
     case CompileError::kPatternTooDeep:
       message = "pattern nests too deeply";
+      break;
+    case CompileError::kPatternExpansionTooLarge:
+      message = "pattern expands to too many patterns";
       break;
     case CompileError::kInvalidRegExp:
       message = "invalid generated regular expression";
@@ -102,8 +104,17 @@ void ThrowCompileError(Isolate* isolate, CompileError error) {
       break;
   }
   Local<String> text = OneByteString(isolate, message);
-  isolate->ThrowException(bad_regexp ? Exception::SyntaxError(text)
-                                     : Exception::TypeError(text));
+  switch (error) {
+    case CompileError::kInvalidRegExp:
+      isolate->ThrowException(Exception::SyntaxError(text));
+      break;
+    case CompileError::kPatternExpansionTooLarge:
+      isolate->ThrowException(Exception::RangeError(text));
+      break;
+    default:
+      isolate->ThrowException(Exception::TypeError(text));
+      break;
+  }
 }
 
 constexpr size_t kMarshalStackEntries = GlobRequest::kBatchSize;

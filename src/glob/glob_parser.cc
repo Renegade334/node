@@ -6,6 +6,7 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <set>
 #include <unordered_set>
 
 #include "simdutf.h"
@@ -648,8 +649,10 @@ template void LevelTwoFileOptimize<char8_t>(
 
 namespace {
 
-void FirstPhasePreProcess(std::vector<std::vector<PatternString>>* glob_parts) {
+CompileError FirstPhasePreProcess(
+    std::vector<std::vector<PatternString>>* glob_parts) {
   bool did_something;
+  size_t split_cells = 0;
   do {
     did_something = false;
     for (size_t row = 0; row < glob_parts->size(); row++) {
@@ -680,6 +683,14 @@ void FirstPhasePreProcess(std::vector<std::vector<PatternString>>* glob_parts) {
                            (*parts)[gs + 3] != u"." &&
                            (*parts)[gs + 3] != u"..";
         if (!p_ok || !p2_ok) continue;
+        // Checked before the row is changed. A partial split would match
+        // some paths and not others, so overflow is an error, not a stop.
+        const size_t added_cells = parts->size() - 1;
+        if (glob_parts->size() >= kBraceExpansionMax ||
+            split_cells + added_cells > kSplitCellsMax) {
+          return CompileError::kPatternExpansionTooLarge;
+        }
+        split_cells += added_cells;
         did_something = true;
         // <pre>/**/../<p>/<p>/<rest>
         //   -> {<pre>/../<p>/<p>/<rest>, <pre>/**/<p>/<p>/<rest>}
@@ -711,81 +722,100 @@ void FirstPhasePreProcess(std::vector<std::vector<PatternString>>* glob_parts) {
       }
     }
   } while (did_something);
+  return CompileError::kNone;
 }
 
-// partsMatch(a, b, emptyGSMatch=true)
-bool PartsMatch(const std::vector<PatternString>& a,
-                const std::vector<PatternString>& b,
-                bool dot,
-                std::vector<PatternString>* result) {
-  size_t ai = 0;
-  size_t bi = 0;
-  result->clear();
-  char which = 0;
-  while (ai < a.size() && bi < b.size()) {
-    if (a[ai] == b[bi]) {
-      result->push_back(which == 'b' ? b[bi] : a[ai]);
-      ai++;
-      bi++;
-    } else if (a[ai] == u"**" && bi < b.size() && ai + 1 < a.size() &&
-               b[bi] == a[ai + 1]) {
-      result->push_back(a[ai]);
-      ai++;
-    } else if (b[bi] == u"**" && ai < a.size() && bi + 1 < b.size() &&
-               a[ai] == b[bi + 1]) {
-      result->push_back(b[bi]);
-      bi++;
-    } else if (a[ai] == u"*" && !b[bi].empty() && (dot || b[bi][0] != u'.') &&
-               b[bi] != u"**") {
-      if (which == 'b') return false;
-      which = 'a';
-      result->push_back(a[ai]);
-      ai++;
-      bi++;
-    } else if (b[bi] == u"*" && !a[ai].empty() && (dot || a[ai][0] != u'.') &&
-               a[ai] != u"**") {
-      if (which == 'a') return false;
-      which = 'b';
-      result->push_back(b[bi]);
-      ai++;
-      bi++;
-    } else {
-      return false;
+// Rows are keyed by their parts joined with '/'. Parts never contain '/', and
+// a row always has at least one part, so the key is unambiguous.
+std::u16string RowKey(const std::vector<PatternString>& parts) {
+  std::u16string key;
+  for (size_t i = 0; i < parts.size(); i++) {
+    if (i > 0) key.push_back(u'/');
+    key.append(parts[i]);
+  }
+  return key;
+}
+
+// Keeps the first of each exact duplicate row, with a hash set.
+void DedupeExactRows(std::vector<std::vector<PatternString>>* glob_parts,
+                     std::unordered_set<std::u16string>* keys) {
+  std::vector<std::vector<PatternString>> rows;
+  rows.reserve(glob_parts->size());
+  for (std::vector<PatternString>& parts : *glob_parts) {
+    if (keys->insert(RowKey(parts)).second) rows.push_back(std::move(parts));
+  }
+  *glob_parts = std::move(rows);
+}
+
+// Caps the work of the cover check, which is rows times distinct star sets.
+constexpr size_t kMaxCoverChecks = 100'000;
+
+// A row is covered by another row that has `*` at some positions and is the
+// same at all others. The covering row matches a superset of paths, so the
+// covered row is dropped. Each set of star positions is replaced with stars in
+// the row and looked up, rather than comparing every pair of rows.
+void DropCoveredRows(std::vector<std::vector<PatternString>>* glob_parts,
+                     const std::unordered_set<std::u16string>& keys,
+                     bool dot) {
+  std::set<std::vector<size_t>> star_sets;
+  for (const std::vector<PatternString>& parts : *glob_parts) {
+    std::vector<size_t> stars;
+    for (size_t i = 0; i < parts.size(); i++) {
+      if (parts[i] == u"*") stars.push_back(i);
     }
+    if (!stars.empty()) star_sets.insert(std::move(stars));
   }
-  return a.size() == b.size();
-}
+  if (star_sets.empty() ||
+      glob_parts->size() * star_sets.size() > kMaxCoverChecks) {
+    return;
+  }
 
-void MergeIntoLaterRow(std::vector<std::vector<PatternString>>* glob_parts,
-                       size_t i,
-                       bool dot,
-                       std::vector<PatternString>* matched) {
-  for (size_t j = i + 1; j < glob_parts->size(); j++) {
-    if (PartsMatch((*glob_parts)[i], (*glob_parts)[j], dot, matched)) {
-      (*glob_parts)[i].clear();
-      (*glob_parts)[j] = *matched;
-      return;
+  std::vector<std::vector<PatternString>> rows;
+  rows.reserve(glob_parts->size());
+  for (std::vector<PatternString>& parts : *glob_parts) {
+    bool covered = false;
+    for (const std::vector<size_t>& stars : star_sets) {
+      if (stars.back() >= parts.size()) continue;
+      std::vector<PatternString> with_stars = parts;
+      bool ok = true;
+      bool changed = false;
+      for (size_t i : stars) {
+        const PatternString& p = parts[i];
+        if (p == u"*") continue;
+        if (p.empty() || p == u"**" || (!dot && p[0] == u'.')) {
+          ok = false;
+          break;
+        }
+        with_stars[i] = u"*";
+        changed = true;
+      }
+      if (ok && changed && keys.contains(RowKey(with_stars))) {
+        covered = true;
+        break;
+      }
     }
+    if (!covered) rows.push_back(std::move(parts));
   }
+  *glob_parts = std::move(rows);
 }
 
-void SecondPhasePreProcess(std::vector<std::vector<PatternString>>* glob_parts,
-                           const CompileFlags& flags) {
-  std::vector<PatternString> matched;
-  for (size_t i = 0; i + 1 < glob_parts->size(); i++) {
-    MergeIntoLaterRow(glob_parts, i, flags.dot, &matched);
-  }
-  std::erase_if(*glob_parts, [](const std::vector<PatternString>& gs) {
-    return gs.empty();
-  });
+CompileError SecondPhasePreProcess(
+    std::vector<std::vector<PatternString>>* glob_parts,
+    const CompileFlags& flags) {
+  std::unordered_set<std::u16string> keys;
+  DedupeExactRows(glob_parts, &keys);
+  DropCoveredRows(glob_parts, keys, flags.dot);
+  return CompileError::kNone;
 }
 
 }  // namespace
 
-void PreprocessLevel2(std::vector<std::vector<PatternString>>* glob_parts,
-                      const CompileFlags& flags) {
-  FirstPhasePreProcess(glob_parts);
-  SecondPhasePreProcess(glob_parts, flags);
+CompileError PreprocessLevel2(
+    std::vector<std::vector<PatternString>>* glob_parts,
+    const CompileFlags& flags) {
+  CompileError error = FirstPhasePreProcess(glob_parts);
+  if (error != CompileError::kNone) return error;
+  return SecondPhasePreProcess(glob_parts, flags);
 }
 
 namespace {
@@ -1274,7 +1304,8 @@ ParseResult ParsePattern(PatternView raw, const CompileFlags& flags) {
   for (const PatternString& s : glob_set) {
     glob_parts.push_back(SlashSplit(s, flags));
   }
-  PreprocessLevel2(&glob_parts, flags);
+  result.error = PreprocessLevel2(&glob_parts, flags);
+  if (result.error != CompileError::kNone) return result;
 
   // windowsNoMagicRoot = isWindows && nocase
   const bool windows_no_magic_root = flags.windows && flags.nocase;
