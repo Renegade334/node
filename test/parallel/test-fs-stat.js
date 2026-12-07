@@ -85,6 +85,7 @@ fs.stat(__filename, common.mustSucceed((s) => {
     'gid', 'rdev', 'blksize', 'ino', 'size', 'blocks',
     'atime', 'mtime', 'ctime', 'birthtime',
     'atimeMs', 'mtimeMs', 'ctimeMs', 'birthtimeMs',
+    'atimeNs', 'mtimeNs', 'ctimeNs', 'birthtimeNs',
   ].forEach(function(k) {
     assert.ok(k in s, `${k} should be in Stats`);
     assert.notStrictEqual(s[k], undefined, `${k} should not be undefined`);
@@ -96,9 +97,20 @@ fs.stat(__filename, common.mustSucceed((s) => {
   ].forEach((k) => {
     assert.strictEqual(typeof s[k], 'number', `${k} should be a number`);
   });
+  ['atimeNs', 'mtimeNs', 'ctimeNs', 'birthtimeNs'].forEach((k) => {
+    assert.strictEqual(typeof s[k], 'bigint', `${k} should be a bigint`);
+  });
   ['atime', 'mtime', 'ctime', 'birthtime'].forEach((k) => {
     assert.ok(s[k] instanceof Date, `${k} should be a Date`);
   });
+  for (const key of ['atime', 'mtime', 'ctime', 'birthtime']) {
+    const ms = s[`${key}Ms`];
+    const ns = s[`${key}Ns`];
+    assert.ok(
+      Math.abs(Number(ns / 1_000_000n) - ms) < 1,
+      `${key}Ns (${ns}n) should match ${key}Ms (${ms}) at millisecond resolution`,
+    );
+  }
 }));
 
 ['', false, null, undefined, {}, []].forEach((input) => {

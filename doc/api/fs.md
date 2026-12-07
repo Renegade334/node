@@ -5160,6 +5160,10 @@ Stats {
   mtimeMs: 1561174614583.3518,
   ctimeMs: 1561174626623.5366,
   birthtimeMs: 1561174126937.2893,
+  atimeNs: 1561174653071963000n,
+  mtimeNs: 1561174614583351800n,
+  ctimeNs: 1561174626623536600n,
+  birthtimeNs: 1561174126937289300n,
   atime: 2019-06-22T03:37:33.072Z,
   mtime: 2019-06-22T03:36:54.583Z,
   ctime: 2019-06-22T03:37:06.624Z,
@@ -5185,6 +5189,10 @@ Stats {
   mtimeMs: 1561174614584,
   ctimeMs: 1561174614583.8145,
   birthtimeMs: 1561174007710.7478,
+  atimeNs: 1561174616618855500n,
+  mtimeNs: 1561174614584000000n,
+  ctimeNs: 1561174614583814500n,
+  birthtimeNs: 1561174007710747800n,
   atime: 2019-06-22T03:36:56.619Z,
   mtime: 2019-06-22T03:36:54.584Z,
   ctime: 2019-06-22T03:36:54.584Z,
@@ -8001,6 +8009,10 @@ i.e. before the `'ready'` event is emitted.
 added: v0.1.21
 changes:
   - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Added nanosecond-precision `bigint` properties (`atimeNs`,
+                 `mtimeNs`, `ctimeNs`, and `birthtimeNs`) to `Stats`.
+  - version: REPLACEME
     pr-url: https://github.com/nodejs/node/pull/67716
     description: Added `Stats.isStats` static method.
   - version: REPLACEME
@@ -8024,9 +8036,15 @@ A {fs.Stats} object provides information about a file.
 
 Objects returned from [`fs.stat()`][], [`fs.lstat()`][], [`fs.fstat()`][], and
 their synchronous counterparts are of this type.
-If `bigint` in the `options` passed to those methods is true, the numeric values
-will be `bigint` instead of `number`, and the object will contain additional
-nanosecond-precision properties suffixed with `Ns`.
+`Stats` includes both millisecond timestamps as `number` values (`atimeMs`,
+`mtimeMs`, `ctimeMs`, and `birthtimeMs`) and nanosecond-precision timestamps as
+`bigint` values (`atimeNs`, `mtimeNs`, `ctimeNs`, and `birthtimeNs`).
+
+If `bigint` in the `options` passed to those methods is `true`, a `BigIntStats`
+object is returned instead. On `BigIntStats`, the numeric fields such as `dev`,
+`ino`, and the millisecond timestamps are `bigint` instead of `number`.
+`BigIntStats` is retained for backwards compatibility and may be deprecated in
+a future release.
 `Stat` objects are not to be created directly using the `new` keyword.
 
 ```console
@@ -8045,6 +8063,10 @@ Stats {
   mtimeMs: 1318289051000.1,
   ctimeMs: 1318289051000.1,
   birthtimeMs: 1318289051000.1,
+  atimeNs: 1318289051000100100n,
+  mtimeNs: 1318289051000100100n,
+  ctimeNs: 1318289051000100100n,
+  birthtimeNs: 1318289051000100100n,
 
   // Instances of Date
   atime: Mon, 10 Oct 2011 23:24:11 GMT,
@@ -8053,14 +8075,14 @@ Stats {
   birthtime: Mon, 10 Oct 2011 23:24:11 GMT,
 
   // Instances of Temporal.Instant
-  atimeInstant: 2011-10-10T23:24:11.0001Z,
-  mtimeInstant: 2011-10-10T23:24:11.0001Z,
-  ctimeInstant: 2011-10-10T23:24:11.0001Z,
-  birthtimeInstant: 2011-10-10T23:24:11.0001Z
+  atimeInstant: 2011-10-10T23:24:11.0001001Z,
+  mtimeInstant: 2011-10-10T23:24:11.0001001Z,
+  ctimeInstant: 2011-10-10T23:24:11.0001001Z,
+  birthtimeInstant: 2011-10-10T23:24:11.0001001Z
 }
 ```
 
-`bigint` version:
+`bigint` version (`BigIntStats`):
 
 ```console
 BigIntStats {
@@ -8324,12 +8346,14 @@ milliseconds since the POSIX Epoch.
 
 <!-- YAML
 added: v12.10.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Available on `Stats` without requiring `bigint: true`.
 -->
 
 * Type: {bigint}
 
-Only present when `bigint: true` is passed into the method that generates
-the object.
 The timestamp indicating the last time this file was accessed expressed in
 nanoseconds since the POSIX Epoch.
 
@@ -8337,12 +8361,14 @@ nanoseconds since the POSIX Epoch.
 
 <!-- YAML
 added: v12.10.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Available on `Stats` without requiring `bigint: true`.
 -->
 
 * Type: {bigint}
 
-Only present when `bigint: true` is passed into the method that generates
-the object.
 The timestamp indicating the last time this file was modified expressed in
 nanoseconds since the POSIX Epoch.
 
@@ -8350,12 +8376,14 @@ nanoseconds since the POSIX Epoch.
 
 <!-- YAML
 added: v12.10.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Available on `Stats` without requiring `bigint: true`.
 -->
 
 * Type: {bigint}
 
-Only present when `bigint: true` is passed into the method that generates
-the object.
 The timestamp indicating the last time the file status was changed expressed
 in nanoseconds since the POSIX Epoch.
 
@@ -8363,12 +8391,14 @@ in nanoseconds since the POSIX Epoch.
 
 <!-- YAML
 added: v12.10.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Available on `Stats` without requiring `bigint: true`.
 -->
 
 * Type: {bigint}
 
-Only present when `bigint: true` is passed into the method that generates
-the object.
 The timestamp indicating the creation time of this file expressed in
 nanoseconds since the POSIX Epoch.
 
@@ -8414,16 +8444,15 @@ The timestamp indicating the creation time of this file.
 
 #### Stat time values
 
-The `atimeMs`, `mtimeMs`, `ctimeMs`, `birthtimeMs` properties are
-numeric values that hold the corresponding times in milliseconds. Their
-precision is platform specific. When `bigint: true` is passed into the
-method that generates the object, the properties will be [bigints][],
-otherwise they will be [numbers][MDN-Number].
+The `atimeMs`, `mtimeMs`, `ctimeMs`, `birthtimeMs` properties hold the
+corresponding times in milliseconds. Their precision is platform specific.
+On `Stats` these properties are [numbers][MDN-Number]. When `bigint: true` is
+passed into the method that generates the object, a `BigIntStats` instance is
+returned and these properties are [bigints][].
 
 The `atimeNs`, `mtimeNs`, `ctimeNs`, `birthtimeNs` properties are
-[bigints][] that hold the corresponding times in nanoseconds. They are
-only present when `bigint: true` is passed into the method that generates
-the object. Their precision is platform specific.
+[bigints][] that hold the corresponding times in nanoseconds on both `Stats`
+and `BigIntStats`. Their precision is platform specific.
 
 `atime`, `mtime`, `ctime`, and `birthtime` are
 [`Date`][MDN-Date] object alternate representations of the various times. The

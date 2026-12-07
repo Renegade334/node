@@ -14,6 +14,14 @@ assert.strictEqual(Stats.isStats(statsBigInt), true);
 assert.strictEqual(isStats(stats), true);
 assert.strictEqual(isStats(statsBigInt), true);
 
+assert.ok(stats instanceof Stats);
+assert.ok(!(statsBigInt instanceof Stats));
+assert.strictEqual(typeof stats.atimeMs, 'number');
+assert.strictEqual(typeof stats.atimeNs, 'bigint');
+assert.strictEqual(typeof statsBigInt.atimeMs, 'bigint');
+assert.strictEqual(typeof statsBigInt.atimeNs, 'bigint');
+assert.strictEqual(statsBigInt.constructor.name, 'BigIntStats');
+
 for (const value of [
   undefined,
   null,

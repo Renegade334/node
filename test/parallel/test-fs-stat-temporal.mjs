@@ -69,6 +69,10 @@ async function runTest(atimeMs, mtimeMs, margin = 0) {
   const stats = await fsPromises.stat(filepath);
   closeEnough(stats.atimeMs, atimeMs, margin);
   closeEnough(stats.mtimeMs, mtimeMs, margin);
+  closeEnough(stats.atimeNs, BigInt(atimeMs) * 1_000_000n, margin * 1e6);
+  closeEnough(stats.mtimeNs, BigInt(mtimeMs) * 1_000_000n, margin * 1e6);
+  assert.strictEqual(stats.atimeInstant.epochNanoseconds, stats.atimeNs);
+  assert.strictEqual(stats.mtimeInstant.epochNanoseconds, stats.mtimeNs);
   closeEnough(stats.atimeInstant.epochMilliseconds, atimeMs, margin);
   closeEnough(stats.mtimeInstant.epochMilliseconds, mtimeMs, margin);
   validateEnumerability(stats);
@@ -76,6 +80,8 @@ async function runTest(atimeMs, mtimeMs, margin = 0) {
   const statsBigint = await fsPromises.stat(filepath, { bigint: true });
   closeEnough(statsBigint.atimeMs, BigInt(atimeMs), margin);
   closeEnough(statsBigint.mtimeMs, BigInt(mtimeMs), margin);
+  assert.strictEqual(statsBigint.atimeInstant.epochNanoseconds, statsBigint.atimeNs);
+  assert.strictEqual(statsBigint.mtimeInstant.epochNanoseconds, statsBigint.mtimeNs);
   closeEnough(statsBigint.atimeInstant.epochMilliseconds, atimeMs, margin);
   closeEnough(statsBigint.mtimeInstant.epochMilliseconds, mtimeMs, margin);
   validateEnumerability(statsBigint);
@@ -83,6 +89,10 @@ async function runTest(atimeMs, mtimeMs, margin = 0) {
   const statsSync = fs.statSync(filepath);
   closeEnough(statsSync.atimeMs, atimeMs, margin);
   closeEnough(statsSync.mtimeMs, mtimeMs, margin);
+  closeEnough(statsSync.atimeNs, BigInt(atimeMs) * 1_000_000n, margin * 1e6);
+  closeEnough(statsSync.mtimeNs, BigInt(mtimeMs) * 1_000_000n, margin * 1e6);
+  assert.strictEqual(statsSync.atimeInstant.epochNanoseconds, statsSync.atimeNs);
+  assert.strictEqual(statsSync.mtimeInstant.epochNanoseconds, statsSync.mtimeNs);
   closeEnough(statsSync.atimeInstant.epochMilliseconds, atimeMs, margin);
   closeEnough(statsSync.mtimeInstant.epochMilliseconds, mtimeMs, margin);
   validateEnumerability(statsSync);
@@ -90,6 +100,8 @@ async function runTest(atimeMs, mtimeMs, margin = 0) {
   const statsSyncBigint = fs.statSync(filepath, { bigint: true });
   closeEnough(statsSyncBigint.atimeMs, BigInt(atimeMs), margin);
   closeEnough(statsSyncBigint.mtimeMs, BigInt(mtimeMs), margin);
+  assert.strictEqual(statsSyncBigint.atimeInstant.epochNanoseconds, statsSyncBigint.atimeNs);
+  assert.strictEqual(statsSyncBigint.mtimeInstant.epochNanoseconds, statsSyncBigint.mtimeNs);
   closeEnough(statsSyncBigint.atimeInstant.epochMilliseconds, atimeMs, margin);
   closeEnough(statsSyncBigint.mtimeInstant.epochMilliseconds, mtimeMs, margin);
   validateEnumerability(statsSyncBigint);

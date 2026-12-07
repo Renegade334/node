@@ -78,6 +78,18 @@ function verifyStats(bigintStats, numStats, allowableDelta) {
         `Number version ${key} = ${msFromNum}, ` +
         `BigInt version ${nsKey} = ${nsFromBigInt}n` +
         ` = ${msFromBigIntNs}ms, Allowable delta = ${allowableDelta}`);
+    } else if (key.endsWith('Ns')) {
+      assert.strictEqual(typeof val, 'bigint');
+      assert.strictEqual(typeof bigintStats[key], 'bigint');
+      const diff = bigintStats[key] >= val ?
+        bigintStats[key] - val :
+        val - bigintStats[key];
+      const allowableDeltaNs = BigInt(allowableDelta) * 1_000_000n;
+      assert(
+        diff <= allowableDeltaNs,
+        `Number version ${key} = ${val}n, ` +
+        `BigInt version ${key} = ${bigintStats[key]}n, ` +
+        `Allowable delta = ${allowableDeltaNs}n`);
     } else if (key === 'blocks') {
       // Some file systems (e.g. ZFS on SmartOS) update the block count of a
       // freshly written file asynchronously, so it can change between the
