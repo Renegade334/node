@@ -835,6 +835,9 @@ Read from a file and write to an array of {ArrayBufferView}s
 <!-- YAML
 added: v10.0.0
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version:
      - v26.1.0
      - v24.16.0
@@ -847,6 +850,8 @@ changes:
 
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `signal` {AbortSignal} An AbortSignal to cancel the operation. **Default:** `undefined`.
 * Returns: {Promise} Fulfills with an {fs.Stats} for the file.
 
@@ -1569,6 +1574,9 @@ link(2) documentation for more detail.
 <!-- YAML
 added: v10.0.0
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v26.8.0
     pr-url: https://github.com/nodejs/node/pull/63143
     description: Accepts an additional `signal` option to allow aborting the
@@ -1583,6 +1591,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `signal` {AbortSignal} An AbortSignal to cancel the operation.
     **Default:** `undefined`.
 * Returns: {Promise}  Fulfills with the {fs.Stats} object for the given
@@ -2179,6 +2189,9 @@ Removes files and directories (modeled on the standard POSIX `rm` utility).
 <!-- YAML
 added: v10.0.0
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v26.8.0
     pr-url: https://github.com/nodejs/node/pull/63143
     description: Accepts an additional `signal` option to allow aborting the
@@ -2197,6 +2210,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `throwIfNoEntry` {boolean} Whether an exception will be thrown
     if no file system entry exists, rather than returning `undefined`.
     **Default:** `true`.
@@ -2211,12 +2226,17 @@ changes:
 added:
   - v19.6.0
   - v18.15.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
 -->
 
 * `path` {string|Buffer|URL}
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.StatFs} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** See [DEP0217][].
 * Returns: {Promise} Fulfills with the {fs.StatFs} object for the
   given `path`.
 
@@ -3548,6 +3568,9 @@ exception are given to the completion callback.
 <!-- YAML
 added: v0.1.95
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v26.8.0
     pr-url: https://github.com/nodejs/node/pull/63143
     description: Accepts an additional `signal` option to allow aborting the
@@ -3575,6 +3598,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `signal` {AbortSignal} An AbortSignal to cancel the operation.
     **Default:** `undefined`.
 * `callback` {Function}
@@ -3928,6 +3953,9 @@ exception are given to the completion callback.
 <!-- YAML
 added: v0.1.30
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v26.8.0
     pr-url: https://github.com/nodejs/node/pull/63143
     description: Accepts an additional `signal` option to allow aborting the
@@ -3959,6 +3987,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `signal` {AbortSignal} An AbortSignal to cancel the operation.
     **Default:** `undefined`.
 * `callback` {Function}
@@ -5064,6 +5094,9 @@ completion callback.
 <!-- YAML
 added: v0.0.2
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v25.7.0
     pr-url: https://github.com/nodejs/node/pull/61178
     description: Accepts a `throwIfNoEntry` option to specify whether
@@ -5095,6 +5128,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `throwIfNoEntry` {boolean} Whether an exception will be thrown
     if no file system entry exists, rather than returning `undefined`.
     **Default:** `true`.
@@ -5210,12 +5245,17 @@ Stats {
 added:
   - v19.6.0
   - v18.15.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
 -->
 
 * `path` {string|Buffer|URL}
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.StatFs} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** See [DEP0217][].
 * `callback` {Function}
   * `err` {Error}
   * `stats` {fs.StatFs}
@@ -6385,6 +6425,9 @@ fdatasync(2) documentation for details. Returns `undefined`.
 <!-- YAML
 added: v0.1.95
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version: v10.5.0
     pr-url: https://github.com/nodejs/node/pull/20220
     description: Accepts an additional `options` object to specify whether
@@ -6395,6 +6438,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
 * Returns: {fs.Stats}
 
 Retrieves the {fs.Stats} for the file descriptor.
@@ -6584,6 +6629,9 @@ link(2) documentation for more detail. Returns `undefined`.
 <!-- YAML
 added: v0.1.30
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version:
     - v15.3.0
     - v14.17.0
@@ -6604,6 +6652,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `throwIfNoEntry` {boolean} Whether an exception will be thrown
     if no file system entry exists, rather than returning `undefined`.
     **Default:** `true`.
@@ -7178,6 +7228,9 @@ utility). Returns `undefined`.
 <!-- YAML
 added: v0.1.21
 changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
   - version:
     - v15.3.0
     - v14.17.0
@@ -7198,6 +7251,8 @@ changes:
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.Stats} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** Prefer the nanosecond `*Ns` fields on {fs.Stats}.
+    See [DEP0217][].
   * `throwIfNoEntry` {boolean} Whether an exception will be thrown
     if no file system entry exists, rather than returning `undefined`.
     **Default:** `true`.
@@ -7211,12 +7266,17 @@ Retrieves the {fs.Stats} for the path.
 added:
   - v19.6.0
   - v18.15.0
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation of the `bigint` option.
 -->
 
 * `path` {string|Buffer|URL}
 * `options` {Object}
   * `bigint` {boolean} Whether the numeric values in the returned
     {fs.StatFs} object should be `bigint`. **Default:** `false`.
+    **Deprecated.** See [DEP0217][].
 * Returns: {fs.StatFs}
 
 Synchronous statfs(2). Returns information about the mounted file system which
@@ -8043,8 +8103,9 @@ their synchronous counterparts are of this type.
 If `bigint` in the `options` passed to those methods is `true`, a `BigIntStats`
 object is returned instead. On `BigIntStats`, the numeric fields such as `dev`,
 `ino`, and the millisecond timestamps are `bigint` instead of `number`.
-`BigIntStats` is retained for backwards compatibility and may be deprecated in
-a future release.
+The `bigint` option and `BigIntStats` are deprecated. Prefer the nanosecond
+`*Ns` fields on {fs.Stats}. See [DEP0217][].
+
 `Stat` objects are not to be created directly using the `new` keyword.
 
 ```console
@@ -8447,8 +8508,8 @@ The timestamp indicating the creation time of this file.
 The `atimeMs`, `mtimeMs`, `ctimeMs`, `birthtimeMs` properties hold the
 corresponding times in milliseconds. Their precision is platform specific.
 On `Stats` these properties are [numbers][MDN-Number]. When `bigint: true` is
-passed into the method that generates the object, a `BigIntStats` instance is
-returned and these properties are [bigints][].
+passed into the method that generates the object, a deprecated `BigIntStats`
+instance is returned and these properties are [bigints][]. See [DEP0217][].
 
 The `atimeNs`, `mtimeNs`, `ctimeNs`, `birthtimeNs` properties are
 [bigints][] that hold the corresponding times in nanoseconds on both `Stats`
@@ -8493,7 +8554,8 @@ Provides information about a mounted file system.
 
 Objects returned from [`fs.statfs()`][] and its synchronous counterpart are of
 this type. If `bigint` in the `options` passed to those methods is `true`, the
-numeric values will be `bigint` instead of `number`.
+numeric values will be `bigint` instead of `number`. The `bigint` option is
+deprecated. See [DEP0217][].
 
 ```console
 StatFs {
@@ -9881,6 +9943,7 @@ the file contents.
 [`stream/iter pullSync()`]: stream_iter.md#pullsyncsource-transforms
 [`using`]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using
 [`util.promisify()`]: util.md#utilpromisifyoriginal
+[DEP0217]: deprecations.md#dep0217-bigint-option-of-fsstat-fsstatfs-and-related-methods
 [bigints]: https://tc39.github.io/proposal-bigint
 [caveats]: #caveats
 [chcp]: https://ss64.com/nt/chcp.html

@@ -5008,6 +5008,27 @@ deprecated. The `prependListener` method has been available on EventEmitter
 since Node.js v6.0.0. The internal fallback code that manually manipulates
 the `_events` object will be removed in a future version.
 
+### DEP0217: `bigint` option of `fs.stat()`, `fs.statfs()`, and related methods
+
+<!-- YAML
+changes:
+  - version: REPLACEME
+    pr-url: https://github.com/nodejs/node/pull/REPLACEME
+    description: Documentation-only deprecation.
+-->
+
+Type: Documentation-only
+
+The `bigint` option of [`fs.stat()`][], [`fs.lstat()`][], [`fs.fstat()`][],
+[`fs.statfs()`][], their promise and synchronous counterparts, and
+`filehandle.stat()` is deprecated.
+
+For file stats, [`fs.Stats`][] now includes nanosecond-precision `bigint`
+timestamp fields (`atimeNs`, `mtimeNs`, `ctimeNs`, and `birthtimeNs`) without
+requiring `bigint: true`. Prefer those fields instead of constructing a
+`BigIntStats` object. `BigIntStats` and the `bigint` option remain available
+for backwards compatibility and may be removed in a future release.
+
 [DEP0142]: #dep0142-repl_builtinlibs
 [DEP0156]: #dep0156-aborted-property-and-abort-aborted-event-in-http
 [NIST SP 800-38D]: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf
@@ -5082,13 +5103,17 @@ the `_events` object will be removed in a future version.
 [`fs.createReadStream()`]: fs.md#fscreatereadstreampath-options
 [`fs.createWriteStream()`]: fs.md#fscreatewritestreampath-options
 [`fs.exists(path, callback)`]: fs.md#fsexistspath-callback
+[`fs.Stats`]: fs.md#class-fsstats
+[`fs.fstat()`]: fs.md#fsfstatfd-options-callback
 [`fs.lchmod(path, mode, callback)`]: fs.md#fslchmodpath-mode-callback
 [`fs.lchmodSync(path, mode)`]: fs.md#fslchmodsyncpath-mode
 [`fs.lchown(path, uid, gid, callback)`]: fs.md#fslchownpath-uid-gid-callback
 [`fs.lchownSync(path, uid, gid)`]: fs.md#fslchownsyncpath-uid-gid
+[`fs.lstat()`]: fs.md#fslstatpath-options-callback
 [`fs.read()`]: fs.md#fsreadfd-buffer-offset-length-position-callback
 [`fs.readSync()`]: fs.md#fsreadsyncfd-buffer-offset-length-position
 [`fs.stat()`]: fs.md#fsstatpath-options-callback
+[`fs.statfs()`]: fs.md#fsstatfspath-options-callback
 [`fs.write()`]: fs.md#fswritefd-buffer-offset-length-position-callback
 [`fs.writeFile()`]: fs.md#fswritefilefile-data-options-callback
 [`fs.writeFileSync()`]: fs.md#fswritefilesyncfile-data-options
