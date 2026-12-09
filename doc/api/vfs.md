@@ -796,8 +796,7 @@ added: v26.9.0
 
 ### `Stats` objects
 
-VFS `Stats` objects are real instances of [`fs.Stats`][], including when
-`{ bigint: true }` is requested. Their
+VFS `Stats` objects are real instances of [`fs.Stats`][]. Their
 fields use synthetic but stable values:
 
 * `dev` is `4085` (the VFS device id).
