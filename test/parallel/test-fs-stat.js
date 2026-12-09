@@ -187,6 +187,7 @@ fs.lstat(__filename, undefined, common.mustCall());
       const desc = Object.getOwnPropertyDescriptor(fs.Stats.prototype, k);
       assert.strictEqual(typeof desc.get, 'function');
       assert.strictEqual(desc.set, undefined);
+      assert.strictEqual(desc.enumerable, true);
 
       const date = s[k];
       assert.ok(date instanceof Date);
@@ -201,6 +202,7 @@ fs.lstat(__filename, undefined, common.mustCall());
       const desc = Object.getOwnPropertyDescriptor(fs.Stats.prototype, k);
       assert.strictEqual(typeof desc.get, 'function');
       assert.strictEqual(desc.set, undefined);
+      assert.strictEqual(desc.enumerable, true);
       assert.throws(() => { s[k] = 2; }, { name: 'TypeError' });
 
       if (common.hasTemporal) {
