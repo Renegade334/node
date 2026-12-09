@@ -8225,6 +8225,18 @@ Returns `true` if the {fs.Stats} object describes a symbolic link.
 
 This method is only valid when using [`fs.lstat()`][].
 
+#### `stats.toJSON()`
+
+<!-- YAML
+added: REPLACEME
+-->
+
+* Returns: {Object}
+
+Returns a new object containing all enumerable properties of the {fs.Stats}
+instance, omitting the nanosecond properties (`atimeNs`, `mtimeNs`, `ctimeNs`,
+and `birthtimeNs`) and converting any `bigint` property values to `number`.
+
 #### `stats.dev`
 
 * Type: {number|bigint}

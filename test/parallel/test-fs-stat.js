@@ -223,6 +223,29 @@ fs.lstat(__filename, undefined, common.mustCall());
 }
 
 {
+  // Test toJSON() omits *Ns properties and converts bigint properties to number
+  for (const bigint of [false, true]) {
+    const stats = fs.statSync(__filename, { bigint });
+    stats.customProp = 'hello';
+    stats.customBigInt = 42n;
+    const json = stats.toJSON();
+    for (const k of ['atimeNs', 'mtimeNs', 'ctimeNs', 'birthtimeNs']) {
+      assert.strictEqual(Object.hasOwn(json, k), false);
+    }
+    for (const k of [
+      'dev', 'mode', 'nlink', 'uid', 'gid', 'rdev', 'blksize', 'ino', 'size',
+      'blocks', 'atimeMs', 'mtimeMs', 'ctimeMs', 'birthtimeMs',
+    ]) {
+      assert.strictEqual(typeof json[k], 'number');
+      assert.strictEqual(json[k], Number(stats[k]));
+    }
+    assert.strictEqual(json.customProp, 'hello');
+    assert.strictEqual(json.customBigInt, 42);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(stats)), json);
+  }
+}
+
+{
   // Test that the throwIfNoEntry option works and returns undefined
   const opts = { throwIfNoEntry: false };
   assert.ok(!(fs.statSync('./wont_exists', opts)));
