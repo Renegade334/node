@@ -529,6 +529,10 @@ const minimatchCases = [
   // https://github.com/isaacs/minimatch/commit/81dce6a42ebe40d22c3d2627d072ccd9b231bbb9
   ['^', '[z-a^]', true],
   ['b', '[z-a^]', false],
+  // * does not cover a . or .. row during level-2 dedupe.
+  // https://github.com/isaacs/minimatch/commit/bda7935980aad1d2e7e1afeceea9f8cc3f30b92d
+  ['./a', '{.,*}/a', true],
+  ['../a', '{..,*}/a', true],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
