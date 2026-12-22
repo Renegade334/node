@@ -529,6 +529,11 @@ const windowsCases = /* [path, pattern, matches] */ [
   ['C:/a/../../x', 'C:/../x', true],
   ['//srv/share/a/../../x', '//srv/x', false],
   ['C:/a/b/../x', 'C:/a/x', true],
+  // Long UNC //?/UNC/host/share forms.
+  // https://github.com/isaacs/minimatch/commit/47b5d1a897bb8778e9971fda461c73654707df5c
+  ['//?/UNC/HOST/SHARE/x', '//?/unc/host/share/*', true],
+  ['//HOST/share/x', '//?/unc/host/share/*', true],
+  ['//x/UNC/host/share/x', '//?/unc/host/share/*', false],
 ];
 
 for (const [subject, pattern, expected] of windowsCases) {
