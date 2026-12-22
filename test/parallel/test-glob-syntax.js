@@ -493,6 +493,17 @@ const windowsCases = /* [path, pattern, matches] */ [
   ['//host/share/./x', '//host/share/x', true],
   ['C:/x', 'c:/x', true],
   ['d:/x', 'c:/x', false],
+  // UNC host/share compared without case.
+  // https://github.com/isaacs/minimatch/commit/cff11d87e032d312275100914e9b3aff554036bb
+  ['//HOST/SHARE/z', '//host/share/*', true],
+  ['//host/share/z', '//Host/Share/z', true],
+  ['//host/share', '//HOST/SHARE', true],
+  ['//host/share/a/b', '//HOST/SHARE/**', true],
+  ['//host/share/Z', '//HOST/SHARE/z', false],
+  ['//host/other/z', '//HOST/SHARE/*', false],
+  ['//other/share/z', '//HOST/SHARE/*', false],
+  ['//HOST/share/z', '//h*/share/*', false],
+  ['//h/s/../H', '//h/S', false],
 ];
 
 for (const [subject, pattern, expected] of windowsCases) {
