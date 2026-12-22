@@ -456,6 +456,11 @@ const minimatchCases = [
   ['x/5', '{x,*}/{0..999}', true],
   ['y/999', '{x,*}/{0..999}', true],
   ['.y/5', '{x,*}/{0..999}', false],
+  // Bounded **/.. split still matches.
+  // https://github.com/isaacs/minimatch/commit/73f0e1b1abcb97edf97b7c7a4b9132a141496338
+  ['a/b/z', '**/../a/**/../b/z', true],
+  ['x/a/y/b/z', '**/../a/**/../b/z', true],
+  ['a/z', '**/../a/**/../b/z', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
