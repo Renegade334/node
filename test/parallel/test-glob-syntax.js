@@ -618,6 +618,11 @@ const windowsCases = /* [path, pattern, matches] */ [
   ['//?/UNC/HOST/SHARE/x', '//?/unc/host/share/*', true],
   ['//HOST/share/x', '//?/unc/host/share/*', true],
   ['//x/UNC/host/share/x', '//?/unc/host/share/*', false],
+  // Keep the . of a Windows //./ device path at level 2.
+  // https://github.com/isaacs/minimatch/commit/8ef027810f2f1deb7ac393fcae4cfa115af49fc8
+  ['//./share/x', '//share/*', false],
+  ['//share/x', '//./share/*', false],
+  ['//./share/x', '//./share/*', true],
 ];
 
 for (const [subject, pattern, expected] of windowsCases) {
