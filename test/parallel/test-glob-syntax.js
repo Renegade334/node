@@ -347,6 +347,13 @@ const minimatchCases = [
   ['a/b/', 'a/b/!(x)', false],
   ['a/b/', 'a/b/', true],
   ['', '?(a)', false],
+  // Merged brace rows match the same as unmerged alternatives.
+  // https://github.com/isaacs/minimatch/commit/2e1d896d3575723341d97df01eaefadce633f6fb
+  ['x.js', '**/*.{js,ts}', true],
+  ['a/x.ts', '**/*.{js,ts}', true],
+  ['a/x.md', '**/*.{js,ts}', false],
+  ['.x.js', '**/*.{js,ts}', false],
+  ['a/.x.ts', '**/*.{js,ts}', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
