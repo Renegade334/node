@@ -449,6 +449,13 @@ const minimatchCases = [
   ['.x/.x', '**/.x/**/.x', true],
   ['a/.x/b/.x', '**/.x/**/.x', true],
   ['a/.x/.y/.x', '**/.x/**/.x', false],
+  // **/.. optimization still matches resolved paths.
+  // https://github.com/isaacs/minimatch/commit/77a0f5c4b80bdc641c3c930a1d9edf5ad2db57f8
+  ['../a/b/../c/d', '**/../a/b/**/../c/d', true],
+  ['x/a/b/y/c/d', '**/../a/b/**/../c/d', true],
+  ['x/5', '{x,*}/{0..999}', true],
+  ['y/999', '{x,*}/{0..999}', true],
+  ['.y/5', '{x,*}/{0..999}', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
