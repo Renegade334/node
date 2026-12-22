@@ -525,6 +525,10 @@ const minimatchCases = [
   ['report[1].txt', '{report[*,summary*]}.txt', true],
   ['summary [Q4].txt', '{report[*,summary*]}.txt', true],
   ['reports.txt', '{report[*,summary*]}.txt', false],
+  // Literal caret does not negate the class.
+  // https://github.com/isaacs/minimatch/commit/81dce6a42ebe40d22c3d2627d072ccd9b231bbb9
+  ['^', '[z-a^]', true],
+  ['b', '[z-a^]', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
