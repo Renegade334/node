@@ -670,6 +670,16 @@ assert.strictEqual(path.matchesGlob('a/'.repeat(500), '**/'.repeat(500)), true);
   });
 }
 
+// **/.. expansion above the pattern-count limit throws.
+// https://github.com/isaacs/minimatch/commit/2d5578ba60f06bd6f362bd6c332b122c796bdd4d
+assert.throws(
+  () => path.posix.matchesGlob('a', '{0..60000}/**/../a/b'),
+  {
+    name: 'RangeError',
+    message: "optimizationLevel 2: too many patterns from '**/..'",
+  },
+);
+
 // The walker has to agree with the matcher, so run a few of the same rules
 // against a real directory tree.
 tmpdir.refresh();
