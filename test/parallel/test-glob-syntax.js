@@ -461,6 +461,11 @@ const minimatchCases = [
   ['a/b/z', '**/../a/**/../b/z', true],
   ['x/a/y/b/z', '**/../a/**/../b/z', true],
   ['a/z', '**/../a/**/../b/z', false],
+  // Level-2 brace dedupe keeps matching.
+  // https://github.com/isaacs/minimatch/commit/70f442dfbcdf64fff94c6232664409009c51e130
+  ['x/y', '{**/x,x/y}', true],
+  ['q/x', '{**/x,x/y}', true],
+  ['x/q', '{**/x,x/y}', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
