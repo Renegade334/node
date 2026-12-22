@@ -400,6 +400,24 @@ const minimatchCases = [
   ['a/b/c/', '**/c', true],
   ['a/b/c.js', '{**/*.js,x}', true],
   ['a/.b/c.js', '{**/*.js,*/.b/*}', true],
+  // Level-2 .. and . resolution against patterns.
+  // https://github.com/isaacs/minimatch/commit/baf5b5424096cffef6899028cf1fbb836d47f301
+  ['a/b/..', 'a', true],
+  ['a/b/../', 'a/', true],
+  ['a/b/.', 'a/b/.', true],
+  ['a/b/c/..', 'a/*', true],
+  ['a/b/c/../', 'a/*', true],
+  ['x/y/..', 'x/y', false],
+  ['a/b.js', '**/*.js', true],
+  ['a/./b.js', '**/*.js', true],
+  ['a/x/../b.js', '**/*.js', true],
+  ['../b.js', '**/*.js', false],
+  ['a/.x/b.js', '**/*.js', false],
+  ['a/b.md', '**/*.js', false],
+  ['a/b.js/', '**/*.js', true],
+  ['a/b.js/..', '**/*.js', false],
+  ['src/x/../a.js', 'src/*.js', true],
+  ['src/a.js', 'src/*.md', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
