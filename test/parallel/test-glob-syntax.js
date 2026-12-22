@@ -263,7 +263,10 @@ const minimatchCases = [
   ['a', '!(!(a|b))', true],
   ['x', '!(!(a|b))', false],
   ['ab', '?(*(a|b))', true],
-  ['', '?(+(a|b))', true],
+  // An empty path portion only matches an empty pattern portion, so an
+  // optional/empty extglob no longer matches ''.
+  // https://github.com/isaacs/minimatch/commit/4e74fbbc77fd04028589a77b7f56d194acb24d6a
+  ['', '?(+(a|b))', false],
   ['ab', '@(*(a|b))', true],
   ['axb', '@(a*b)', true],
 
@@ -336,6 +339,14 @@ const minimatchCases = [
   ['.a', '*', false],
   ['x.y', '*.y', true],
   ['.z', '*.z', false],
+
+  // Empty path portions only match empty pattern portions.
+  // https://github.com/isaacs/minimatch/commit/4e74fbbc77fd04028589a77b7f56d194acb24d6a
+  ['a/b/', 'a/b/?(x)', false],
+  ['a/b/', 'a/b/*(x)', false],
+  ['a/b/', 'a/b/!(x)', false],
+  ['a/b/', 'a/b/', true],
+  ['', '?(a)', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
