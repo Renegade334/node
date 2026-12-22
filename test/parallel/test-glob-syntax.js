@@ -533,6 +533,17 @@ const minimatchCases = [
   // https://github.com/isaacs/minimatch/commit/bda7935980aad1d2e7e1afeceea9f8cc3f30b92d
   ['./a', '{.,*}/a', true],
   ['../a', '{..,*}/a', true],
+  // A portion of only ?(), *(), +(), or @() is literal.
+  // https://github.com/isaacs/minimatch/commit/da16422b4b77e56bb129680280cb4e0a24acb45a
+  ['?()', '?()', true],
+  ['*()', '*()', true],
+  ['+()', '+()', true],
+  ['@()', '@()', true],
+  ['a/?()', 'a/?()', true],
+  ['a/*()', 'a/*()', true],
+  ['x()', '?()', false],
+  ['ab()', '*()', false],
+  ['a/x()', 'a/?()', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
