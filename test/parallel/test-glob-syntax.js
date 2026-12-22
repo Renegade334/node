@@ -520,6 +520,11 @@ const minimatchCases = [
   ['a', 'a?({1..100})', true],
   ['a5', 'a?({1..100})', true],
   ['a101', 'a?({1..100})', false],
+  // Literal brackets preserved when merging brace alternatives.
+  // https://github.com/isaacs/minimatch/commit/3594c823bde1c7d0c05a11a530ed7df2df9c317d
+  ['report[1].txt', '{report[*,summary*]}.txt', true],
+  ['summary [Q4].txt', '{report[*,summary*]}.txt', true],
+  ['reports.txt', '{report[*,summary*]}.txt', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
