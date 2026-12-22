@@ -544,6 +544,11 @@ const minimatchCases = [
   ['x()', '?()', false],
   ['ab()', '*()', false],
   ['a/x()', 'a/?()', false],
+  // Long merged brace portions still match when merging is skipped.
+  // https://github.com/isaacs/minimatch/commit/75de4085690c4d64deb275ca5c675bc4e6c0c38e
+  ['12345', '{1..9}{1..9}{1..9}{1..9}{1..9}*', true],
+  ['98765x', '{1..9}{1..9}{1..9}{1..9}{1..9}*', true],
+  ['1234', '{1..9}{1..9}{1..9}{1..9}{1..9}*', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
