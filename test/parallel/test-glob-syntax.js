@@ -437,6 +437,18 @@ const minimatchCases = [
   ['./.', '.', true],
   ['./.', '*', false],
   ['x/..', '*', false],
+  // Multi-globstar body sections that differ in length.
+  // https://github.com/isaacs/minimatch/commit/e5c04b43f006ed0571bddaf2f4c005c69c535845
+  ['a/b/c/d/e', '**/a/b/c/**/d/**', true],
+  ['x/a/b/c/d/e', '**/a/b/c/**/d/**', true],
+  ['a/b/c/x/d/e', '**/a/b/c/**/d/**', true],
+  ['a/b/c/e', '**/a/b/c/**/d/**', false],
+  ['a/b/c/d', '**/a/b/c/**/d/**', false],
+  ['a/b/c/d/e', '**/d/**/a/b/c/**', false],
+  ['d/x/a/b/c/e', '**/d/**/a/b/c/**', true],
+  ['.x/.x', '**/.x/**/.x', true],
+  ['a/.x/b/.x', '**/.x/**/.x', true],
+  ['a/.x/.y/.x', '**/.x/**/.x', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
