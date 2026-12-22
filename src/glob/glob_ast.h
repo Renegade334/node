@@ -2,6 +2,7 @@
 #define SRC_GLOB_GLOB_AST_H_
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -48,6 +49,44 @@ bool StartsWithWindowsDrive(std::basic_string_view<Char> s) {
 template <typename Char>
 bool IsWindowsDrive(std::basic_string_view<Char> s) {
   return s.size() == 2 && StartsWithWindowsDrive(s);
+}
+
+// The `UNC` portion of a long UNC root `//?/UNC/host/share` (/^unc$/i).
+template <typename Char>
+bool IsLongUnc(std::basic_string_view<Char> s) {
+  auto lower = [](Char c) -> uint32_t {
+    const uint32_t u = static_cast<uint32_t>(c);
+    return (u >= 'A' && u <= 'Z') ? u + 32 : u;
+  };
+  return s.size() == 3 && lower(s[0]) == 'u' && lower(s[1]) == 'n' &&
+         lower(s[2]) == 'c';
+}
+
+// A row or split path that starts with a Windows UNC root like
+// `//host/share`, with a string host and share. `//?/...` is not one.
+// (minimatch's isUNC before long-UNC support.)
+template <typename Char>
+bool IsUncRoot(const std::vector<std::basic_string<Char>>& p) {
+  return p.size() > 3 && p[0].empty() && p[1].empty() && !p[2].empty() &&
+         !(p[2].size() == 1 && p[2][0] == static_cast<Char>('?')) &&
+         !p[3].empty();
+}
+
+// On Windows, the index of the last root portion of a row, as MatchOne
+// finds it: 0 for `c:/...`, 3 for `//?/c:/...` and `//host/share/...`.
+// Otherwise -1. Extended later for `//?/UNC/host/share`.
+template <typename Char>
+ptrdiff_t RootIndex(const std::vector<std::basic_string<Char>>& row,
+                    bool windows) {
+  if (!windows) return -1;
+  if (!row.empty() && IsWindowsDrive(std::basic_string_view<Char>(row[0]))) {
+    return 0;
+  }
+  const bool unc_drive =
+      row.size() > 3 && row[0].empty() && row[1].empty() &&
+      row[2].size() == 1 && row[2][0] == static_cast<Char>('?') &&
+      IsWindowsDrive(std::basic_string_view<Char>(row[3]));
+  return unc_drive || IsUncRoot(row) ? 3 : -1;
 }
 
 // Caps on what one pattern may cost, inherited from minimatch
