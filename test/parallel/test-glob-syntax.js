@@ -354,6 +354,22 @@ const minimatchCases = [
   ['a/x.md', '**/*.{js,ts}', false],
   ['.x.js', '**/*.{js,ts}', false],
   ['a/.x.ts', '**/*.{js,ts}', false],
+  // End-of-pattern checking for trailing separators and braces.
+  // https://github.com/isaacs/minimatch/commit/a1082c795209caa8d249788bdc0f79c8efe85f74
+  ['a/b/', 'a/*', true],
+  ['a/b/', 'a/**/*', true],
+  ['a/b/', 'a/b/*', false],
+  ['a/b//', 'a/*', true],
+  ['a/b/', '*/b/', true],
+  ['a/b', '*/b/', false],
+  ['a/c/', '{**/b,c}', false],
+  ['a/c/', '{**/c,b}', true],
+  ['/', '/', true],
+  ['//', '/', true],
+  ['/', '*', false],
+  ['a/b/c', 'a/**', true],
+  ['x/b/c', 'a/**', false],
+  ['a/c/', '**/b', false],
 ];
 
 // Most POSIX classes lower to Unicode property escapes (`\p{…}`), which V8
