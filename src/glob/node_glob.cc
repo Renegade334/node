@@ -51,18 +51,15 @@ constexpr uint32_t kFlagMatchBase = 32;
 // Not sent from JavaScript, only distinguishes cache keys
 constexpr uint32_t kFlagNocaseLiterals = 64;
 
-// The host's own facts are not sent from JavaScript. Matching keeps the
-// caller's `windows` choice (path.win32/posix work from anywhere), so only
-// case sensitivity is the host's; a walk always follows the host's rules.
+// Platform-specific flags which govern the matching behavior of fs.glob,
+// and also the case-sensitivity of path.posix.matchesGlob.
+// (path.win32.matchesGlob always uses kFlagWindows and kFlagNocase.)
 #ifdef _WIN32
-constexpr uint32_t kHostMatchFlags = kFlagNocase;
-constexpr uint32_t kHostWalkFlags = kFlagWindows | kFlagNocase;
+constexpr uint32_t kHostFlags = kFlagWindows | kFlagNocase;
 #elif defined(__APPLE__)
-constexpr uint32_t kHostMatchFlags = kFlagNocase;
-constexpr uint32_t kHostWalkFlags = kFlagNocase;
+constexpr uint32_t kHostFlags = kFlagNocase;
 #else
-constexpr uint32_t kHostMatchFlags = 0;
-constexpr uint32_t kHostWalkFlags = 0;
+constexpr uint32_t kHostFlags = 0;
 #endif
 
 CompileFlags UnpackFlags(uint32_t packed) {
@@ -225,7 +222,7 @@ void BindingData::MatchesGlob(const FunctionCallbackInfo<Value>& args) {
   CHECK(args[2]->IsUint32());  // packed flags
 
   const CompileFlags flags =
-      UnpackFlags(args[2].As<Uint32>()->Value() | kHostMatchFlags);
+      UnpackFlags(args[2].As<Uint32>()->Value() | (kHostFlags & kFlagNocase));
 
   TwoByteValue pattern(isolate, args[1]);
   CompileError error = CompileError::kNone;
@@ -250,7 +247,7 @@ void BindingData::HasMagic(const FunctionCallbackInfo<Value>& args) {
   CHECK_EQ(args.Length(), 1);
   CHECK(args[0]->IsString());
 
-  const CompileFlags flags = UnpackFlags(kHostWalkFlags);
+  const CompileFlags flags = UnpackFlags(kHostFlags);
 
   TwoByteValue pattern(isolate, args[0]);
   CompileError error = CompileError::kNone;
@@ -292,7 +289,7 @@ bool BindingData::ReadWalkArguments(const FunctionCallbackInfo<Value>& args,
   CHECK(args[4]->IsFunction() || args[4]->IsUndefined());  // exclude callback
   CHECK(args[5]->IsNumber());                              // maxDepth
 
-  const uint32_t packed = args[3].As<Uint32>()->Value() | kHostWalkFlags;
+  const uint32_t packed = args[3].As<Uint32>()->Value() | kHostFlags;
   const CompileFlags flags = UnpackFlags(packed);
   // Exclude matching is a pure string comparison with no filesystem lookups,
   // so unlike include patterns, literal segments must also match
@@ -667,6 +664,7 @@ void BindingData::CreatePerContextProperties(Local<Object> target,
   // The flag bits JavaScript may pass back in; the host-only bits stay
   // private to this file.
   NODE_DEFINE_CONSTANT(target, kFlagWindows);
+  NODE_DEFINE_CONSTANT(target, kFlagNocase);
   NODE_DEFINE_CONSTANT(target, kFlagDot);
   NODE_DEFINE_CONSTANT(target, kFlagFollowSymlinks);
   NODE_DEFINE_CONSTANT(target, kFlagWithFileTypes);

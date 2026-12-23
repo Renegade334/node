@@ -290,6 +290,10 @@ added:
   - v22.5.0
   - v20.17.0
 changes:
+  - version: REPLACEME
+    pr-url: REPLACEME
+    description: The win32 variant of this method is now always
+                 case-insensitive.
   - version:
     - v24.8.0
     - v22.20.0
